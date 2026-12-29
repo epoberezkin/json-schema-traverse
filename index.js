@@ -24,11 +24,15 @@ traverse.keywords = {
   not: true,
   if: true,
   then: true,
-  else: true
+  else: true,
+  unevaluatedItems: true,
+  unevaluatedProperties: true,
+  contentSchema: true
 };
 
 traverse.arrayKeywords = {
   items: true,
+  prefixItems: true,
   allOf: true,
   anyOf: true,
   oneOf: true
@@ -39,7 +43,8 @@ traverse.propsKeywords = {
   definitions: true,
   properties: true,
   patternProperties: true,
-  dependencies: true
+  dependencies: true,
+  dependentSchemas: true
 };
 
 traverse.skipKeywords = {
