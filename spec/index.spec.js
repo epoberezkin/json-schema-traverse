@@ -18,6 +18,38 @@ describe('json-schema-traverse', function() {
     assert.deepStrictEqual(calls, expectedCalls);
   });
 
+  it('should traverse draft-2019-09 and draft-2020-12 keywords containing schemas', function() {
+    var schema = {
+      prefixItems: [{type: 'string'}, {type: 'number'}],
+      dependentSchemas: {
+        foo: {required: ['bar']},
+        default: {required: ['baz']}
+      },
+      unevaluatedItems: {type: 'boolean'},
+      unevaluatedProperties: {type: 'null'},
+      contentSchema: {type: 'object'}
+    };
+
+    // schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex
+    var expectedCalls = [
+      [schema, '', schema, undefined, undefined, undefined, undefined],
+      [schema.prefixItems[0], '/prefixItems/0', schema, '', 'prefixItems', schema, 0],
+      [schema.prefixItems[1], '/prefixItems/1', schema, '', 'prefixItems', schema, 1],
+      [schema.dependentSchemas.foo, '/dependentSchemas/foo', schema, '', 'dependentSchemas', schema, 'foo'],
+      [schema.dependentSchemas.default, '/dependentSchemas/default', schema, '', 'dependentSchemas', schema, 'default'],
+      [schema.unevaluatedItems, '/unevaluatedItems', schema, '', 'unevaluatedItems', schema, undefined],
+      [schema.unevaluatedProperties, '/unevaluatedProperties', schema, '', 'unevaluatedProperties', schema, undefined],
+      [schema.contentSchema, '/contentSchema', schema, '', 'contentSchema', schema, undefined]
+    ];
+
+    traverse(schema, {cb: callback});
+    assert.deepStrictEqual(calls, expectedCalls);
+
+    calls = [];
+    traverse(schema, {allKeys: true, cb: callback});
+    assert.deepStrictEqual(calls, expectedCalls);
+  });
+
   describe('Legacy v0.3.1 API', function() {
     it('should traverse all keywords containing schemas recursively', function() {
       var schema = require('./fixtures/schema').schema;
